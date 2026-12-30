@@ -1,0 +1,3 @@
+# This folder sits under htdocs. The app is served by Next.js on port 3000;
+# never let Apache hand out .env.local, receipts or source files.
+Require all denied

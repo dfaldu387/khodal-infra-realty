@@ -1,0 +1,27 @@
+{
+  "name": "khodal-infra-realty",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20.9"
+  },
+  "scripts": {
+    "dev": "npm run dev -w @khodal/web",
+    "build": "npm run build -w @khodal/web",
+    "start": "npm run start -w @khodal/web",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "npm run test --workspaces --if-present",
+    "db:setup": "npm run setup -w @khodal/db --",
+    "db:migrate": "npm run migrate -w @khodal/db",
+    "seed": "npm run seed -w @khodal/db --"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "@types/node": "^22.10.5"
+  }
+}

@@ -1,0 +1,528 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@source '../../../../packages/ui/src';
+
+/* Theme is driven by data-theme on <html>, set before paint by the inline
+   script in app/layout.tsx so there is no flash of the wrong theme. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* ---------------------------------------------------------------------
+   Khodal Infra & Realty — design tokens.
+
+   Three independent axes, so none of them fight:
+     1. ACCENT  (data-accent)  the brand ramp:  --brand-50 … --brand-950
+     2. MODE    (data-theme)   light / dark surfaces
+     3. STATUS  semantic money states, defined per mode
+
+   Status colours never change with the accent. Paid must read as paid
+   whatever brand colour the agency picks.
+   --------------------------------------------------------------------- */
+
+:root {
+  --radius: 0.875rem;
+}
+
+/* ====================================================== ACCENT RAMPS === */
+
+/* Khodal green — taken from the tree mark on their invoices. Default. */
+/* Default brand ramp. Mirrors [data-accent='emerald'].
+   Declared on :root so a missing or unknown data-accent can never leave
+   --brand-* undefined, which would invalidate every rule that uses them. */
+:root {
+  --brand-50: oklch(0.975 0.015 165);
+  --brand-100: oklch(0.945 0.032 165);
+  --brand-200: oklch(0.895 0.055 165);
+  --brand-300: oklch(0.825 0.078 165);
+  --brand-400: oklch(0.720 0.095 164);
+  --brand-500: oklch(0.620 0.100 164);
+  --brand-600: oklch(0.520 0.092 164);
+  --brand-700: oklch(0.430 0.078 165);
+  --brand-800: oklch(0.350 0.062 165);
+  --brand-900: oklch(0.280 0.048 166);
+  --brand-950: oklch(0.200 0.034 167);
+}
+
+[data-accent='emerald'] {
+  --brand-50:  oklch(0.975 0.015 165);
+  --brand-100: oklch(0.945 0.032 165);
+  --brand-200: oklch(0.895 0.055 165);
+  --brand-300: oklch(0.825 0.078 165);
+  --brand-400: oklch(0.720 0.095 164);
+  --brand-500: oklch(0.620 0.100 164);
+  --brand-600: oklch(0.520 0.092 164);
+  --brand-700: oklch(0.430 0.078 165);
+  --brand-800: oklch(0.350 0.062 165);
+  --brand-900: oklch(0.280 0.048 166);
+  --brand-950: oklch(0.200 0.034 167);
+}
+
+[data-accent='azure'] {
+  --brand-50:  oklch(0.975 0.016 240);
+  --brand-100: oklch(0.945 0.034 240);
+  --brand-200: oklch(0.890 0.065 243);
+  --brand-300: oklch(0.815 0.100 245);
+  --brand-400: oklch(0.710 0.135 250);
+  --brand-500: oklch(0.615 0.165 255);
+  --brand-600: oklch(0.520 0.165 258);
+  --brand-700: oklch(0.430 0.140 260);
+  --brand-800: oklch(0.345 0.110 262);
+  --brand-900: oklch(0.280 0.085 264);
+  --brand-950: oklch(0.200 0.060 266);
+}
+
+[data-accent='violet'] {
+  --brand-50:  oklch(0.975 0.016 310);
+  --brand-100: oklch(0.945 0.035 310);
+  --brand-200: oklch(0.890 0.068 308);
+  --brand-300: oklch(0.815 0.105 306);
+  --brand-400: oklch(0.710 0.145 304);
+  --brand-500: oklch(0.615 0.175 303);
+  --brand-600: oklch(0.520 0.180 302);
+  --brand-700: oklch(0.430 0.155 301);
+  --brand-800: oklch(0.350 0.120 301);
+  --brand-900: oklch(0.285 0.092 300);
+  --brand-950: oklch(0.205 0.065 300);
+}
+
+[data-accent='amber'] {
+  --brand-50:  oklch(0.980 0.018 85);
+  --brand-100: oklch(0.955 0.042 85);
+  --brand-200: oklch(0.910 0.080 83);
+  --brand-300: oklch(0.855 0.115 80);
+  --brand-400: oklch(0.790 0.140 76);
+  --brand-500: oklch(0.715 0.145 70);
+  --brand-600: oklch(0.610 0.130 60);
+  --brand-700: oklch(0.505 0.110 55);
+  --brand-800: oklch(0.410 0.088 52);
+  --brand-900: oklch(0.330 0.070 50);
+  --brand-950: oklch(0.235 0.050 48);
+}
+
+[data-accent='rose'] {
+  --brand-50:  oklch(0.975 0.015 10);
+  --brand-100: oklch(0.945 0.034 10);
+  --brand-200: oklch(0.893 0.065 10);
+  --brand-300: oklch(0.820 0.105 12);
+  --brand-400: oklch(0.720 0.150 15);
+  --brand-500: oklch(0.635 0.185 18);
+  --brand-600: oklch(0.545 0.190 20);
+  --brand-700: oklch(0.455 0.160 20);
+  --brand-800: oklch(0.370 0.125 20);
+  --brand-900: oklch(0.300 0.098 19);
+  --brand-950: oklch(0.215 0.070 18);
+}
+
+[data-accent='slate'] {
+  --brand-50:  oklch(0.975 0.004 240);
+  --brand-100: oklch(0.945 0.007 240);
+  --brand-200: oklch(0.890 0.012 240);
+  --brand-300: oklch(0.810 0.018 240);
+  --brand-400: oklch(0.700 0.024 242);
+  --brand-500: oklch(0.595 0.028 244);
+  --brand-600: oklch(0.495 0.028 246);
+  --brand-700: oklch(0.405 0.024 248);
+  --brand-800: oklch(0.325 0.020 250);
+  --brand-900: oklch(0.262 0.016 252);
+  --brand-950: oklch(0.190 0.012 254);
+}
+
+/* Gold stays fixed: it is the stationery's second colour, not an accent. */
+:root {
+  --gold-200: oklch(0.915 0.072 84);
+  --gold-300: oklch(0.870 0.105 83);
+  --gold-400: oklch(0.820 0.130 80);
+  --gold-500: oklch(0.770 0.145 76);
+  --gold-600: oklch(0.680 0.135 70);
+  --gold-700: oklch(0.560 0.110 65);
+}
+
+/* ========================================================= LIGHT MODE === */
+
+[data-theme='light'] {
+  color-scheme: light;
+
+  --glass-1: oklch(1 0 0 / 0.72);
+  --glass-2: oklch(1 0 0 / 0.86);
+  --glass-3: oklch(1 0 0 / 0.95);
+  --glass-line: oklch(0.2 0.02 200 / 0.10);
+
+  --backdrop-a: oklch(0.93 0.035 165 / 0.70);
+  --backdrop-b: oklch(0.93 0.030 240 / 0.55);
+  --backdrop-c: oklch(0.95 0.040 80 / 0.45);
+
+  --background: oklch(0.975 0.006 90);
+  --foreground: oklch(0.215 0.014 200);
+
+  --card: var(--glass-1);
+  --card-foreground: var(--foreground);
+
+  --popover: oklch(1 0 0 / 0.99);
+  --popover-foreground: var(--foreground);
+
+  --primary: var(--brand-600);
+  --primary-foreground: oklch(0.99 0.004 160);
+
+  --secondary: oklch(0.2 0.02 200 / 0.05);
+  --secondary-foreground: oklch(0.28 0.02 200);
+
+  --muted: oklch(0.2 0.02 200 / 0.045);
+  --muted-foreground: oklch(0.49 0.015 205);
+
+  --accent: oklch(0.2 0.02 200 / 0.07);
+  --accent-foreground: oklch(0.22 0.02 200);
+
+  --destructive: oklch(0.565 0.21 25);
+  --destructive-foreground: oklch(0.99 0 0);
+
+  --border: var(--glass-line);
+  --input: oklch(0.2 0.02 200 / 0.14);
+  --ring: var(--brand-500);
+
+  --sidebar: oklch(1 0 0 / 0.66);
+  --sidebar-foreground: oklch(0.33 0.016 205);
+  --sidebar-muted: oklch(0.54 0.015 205);
+  --sidebar-border: oklch(0.2 0.02 200 / 0.09);
+  --sidebar-accent: oklch(0.2 0.02 200 / 0.055);
+  --sidebar-active: var(--brand-50);
+
+  /* status — soft fill / hairline / text */
+  --success-soft: oklch(0.70 0.15 162 / 0.14);
+  --success-line: oklch(0.60 0.13 162 / 0.30);
+  --success-text: oklch(0.46 0.12 162);
+
+  --warning-soft: oklch(0.80 0.14 75 / 0.18);
+  --warning-line: oklch(0.70 0.13 70 / 0.35);
+  --warning-text: oklch(0.49 0.11 62);
+
+  --danger-soft: oklch(0.65 0.20 22 / 0.12);
+  --danger-line: oklch(0.60 0.19 22 / 0.28);
+  --danger-text: oklch(0.505 0.19 25);
+
+  --info-soft: oklch(0.65 0.15 237 / 0.13);
+  --info-line: oklch(0.58 0.14 240 / 0.28);
+  --info-text: oklch(0.475 0.145 245);
+
+  --special-soft: oklch(0.65 0.17 302 / 0.12);
+  --special-line: oklch(0.58 0.16 302 / 0.26);
+  --special-text: oklch(0.475 0.165 302);
+
+  --neutral-soft: oklch(0.2 0.02 200 / 0.055);
+  --neutral-line: oklch(0.2 0.02 200 / 0.13);
+  --neutral-text: oklch(0.45 0.015 205);
+}
+
+/* ========================================================== DARK MODE === */
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --glass-1: oklch(1 0 0 / 0.055);
+  --glass-2: oklch(1 0 0 / 0.09);
+  --glass-3: oklch(1 0 0 / 0.13);
+  --glass-line: oklch(1 0 0 / 0.13);
+
+  --backdrop-a: oklch(0.43 0.078 165 / 0.55);
+  --backdrop-b: oklch(0.38 0.070 240 / 0.45);
+  --backdrop-c: oklch(0.56 0.110 65 / 0.18);
+
+  --background: oklch(0.175 0.022 210);
+  --foreground: oklch(0.975 0.004 160);
+
+  --card: var(--glass-1);
+  --card-foreground: var(--foreground);
+
+  --popover: oklch(0.215 0.024 210 / 0.98);
+  --popover-foreground: var(--foreground);
+
+  --primary: var(--brand-400);
+  --primary-foreground: oklch(0.17 0.025 200);
+
+  --secondary: var(--glass-2);
+  --secondary-foreground: oklch(0.96 0.005 160);
+
+  --muted: var(--glass-1);
+  --muted-foreground: oklch(0.775 0.012 205);
+
+  --accent: var(--glass-3);
+  --accent-foreground: oklch(0.98 0.004 160);
+
+  --destructive: oklch(0.62 0.19 22);
+  --destructive-foreground: oklch(0.99 0 0);
+
+  --border: var(--glass-line);
+  --input: oklch(1 0 0 / 0.16);
+  --ring: var(--brand-400);
+
+  --sidebar: oklch(1 0 0 / 0.04);
+  --sidebar-foreground: oklch(0.87 0.01 190);
+  --sidebar-muted: oklch(0.68 0.015 195);
+  --sidebar-border: oklch(1 0 0 / 0.10);
+  --sidebar-accent: oklch(1 0 0 / 0.07);
+  --sidebar-active: oklch(1 0 0 / 0.14);
+
+  --success-soft: oklch(0.72 0.15 162 / 0.18);
+  --success-line: oklch(0.75 0.14 162 / 0.34);
+  --success-text: oklch(0.855 0.135 162);
+
+  --warning-soft: oklch(0.80 0.14 78 / 0.18);
+  --warning-line: oklch(0.82 0.13 78 / 0.34);
+  --warning-text: oklch(0.875 0.125 82);
+
+  --danger-soft: oklch(0.68 0.19 20 / 0.20);
+  --danger-line: oklch(0.70 0.18 20 / 0.36);
+  --danger-text: oklch(0.815 0.135 18);
+
+  --info-soft: oklch(0.70 0.14 235 / 0.20);
+  --info-line: oklch(0.72 0.13 235 / 0.36);
+  --info-text: oklch(0.845 0.105 232);
+
+  --special-soft: oklch(0.70 0.16 302 / 0.20);
+  --special-line: oklch(0.72 0.15 302 / 0.36);
+  --special-text: oklch(0.845 0.115 302);
+
+  --neutral-soft: oklch(1 0 0 / 0.08);
+  --neutral-line: oklch(1 0 0 / 0.16);
+  --neutral-text: oklch(0.80 0.01 200);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-active: var(--sidebar-active);
+
+  --color-brand-50: var(--brand-50);
+  --color-brand-100: var(--brand-100);
+  --color-brand-200: var(--brand-200);
+  --color-brand-300: var(--brand-300);
+  --color-brand-400: var(--brand-400);
+  --color-brand-500: var(--brand-500);
+  --color-brand-600: var(--brand-600);
+  --color-brand-700: var(--brand-700);
+  --color-brand-800: var(--brand-800);
+  --color-brand-900: var(--brand-900);
+  --color-brand-950: var(--brand-950);
+
+  --color-gold-200: var(--gold-200);
+  --color-gold-300: var(--gold-300);
+  --color-gold-400: var(--gold-400);
+  --color-gold-500: var(--gold-500);
+  --color-gold-600: var(--gold-600);
+  --color-gold-700: var(--gold-700);
+
+  /* Semantic status families. Use these, never raw emerald/rose/amber —
+     they are the only ones that read correctly in both modes. */
+  --color-success-soft: var(--success-soft);
+  --color-success-line: var(--success-line);
+  --color-success-text: var(--success-text);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-line: var(--warning-line);
+  --color-warning-text: var(--warning-text);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-line: var(--danger-line);
+  --color-danger-text: var(--danger-text);
+  --color-info-soft: var(--info-soft);
+  --color-info-line: var(--info-line);
+  --color-info-text: var(--info-text);
+  --color-special-soft: var(--special-soft);
+  --color-special-line: var(--special-line);
+  --color-special-text: var(--special-text);
+  --color-neutral-soft: var(--neutral-soft);
+  --color-neutral-line: var(--neutral-line);
+  --color-neutral-text: var(--neutral-text);
+
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: calc(var(--radius) - 2px);
+  --radius-xl: var(--radius);
+  --radius-2xl: calc(var(--radius) + 6px);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system,
+    'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    /* Glass needs variation behind it or it reads as flat grey. */
+    background-image:
+      radial-gradient(900px 600px at 12% -5%, var(--backdrop-a), transparent 60%),
+      radial-gradient(800px 520px at 95% 0%, var(--backdrop-b), transparent 62%),
+      radial-gradient(700px 500px at 75% 100%, var(--backdrop-c), transparent 60%);
+    background-attachment: fixed;
+    color: var(--color-foreground);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  /* Money and dates line up in columns. Non-negotiable in a ledger. */
+  .tabular,
+  td.tabular,
+  .font-tabular {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
+  }
+
+  ::selection {
+    background: var(--brand-500);
+    color: oklch(1 0 0);
+  }
+
+  /* One visible focus ring for every interactive element. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  /* ---- glass surface ladder ----------------------------------------
+     .glass         large panels and cards
+     .glass-raised  hovered / elevated
+     .glass-control inputs, chips, segmented buttons
+     Blur sits on the panel, never on each row: blurring behind every
+     table row is costly and makes dense numbers shimmer when scrolling. */
+  .glass {
+    background-color: var(--glass-1);
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    border: 1px solid var(--glass-line);
+    box-shadow:
+      0 1px 0 0 oklch(1 0 0 / 0.14) inset,
+      0 8px 32px -12px oklch(0.2 0.02 200 / 0.22);
+  }
+
+  [data-theme='dark'] .glass {
+    box-shadow:
+      0 1px 0 0 oklch(1 0 0 / 0.07) inset,
+      0 8px 32px -12px oklch(0 0 0 / 0.45);
+  }
+
+  .glass-raised {
+    background-color: var(--glass-2);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    border: 1px solid var(--glass-line);
+  }
+
+  .glass-control {
+    background-color: var(--glass-3);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .ambient-orb {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(80px);
+    pointer-events: none;
+  }
+
+  .hairline {
+    box-shadow: 0 0 0 1px var(--color-border);
+  }
+
+  .card-raised {
+    box-shadow: 0 8px 28px -14px oklch(0.2 0.02 200 / 0.28);
+  }
+
+  .elevated {
+    box-shadow:
+      0 1px 0 0 oklch(1 0 0 / 0.1) inset,
+      0 16px 48px -18px oklch(0.2 0.02 200 / 0.35);
+  }
+
+  [data-theme='dark'] .elevated {
+    box-shadow:
+      0 1px 0 0 oklch(1 0 0 / 0.08) inset,
+      0 16px 48px -18px oklch(0 0 0 / 0.6);
+  }
+
+  /* Carries its own dot texture. Pairing this with .dot-grid used to blank the
+     gradient out: both set background-image, and the later rule won, which
+     left white hero text on a transparent (white) band. */
+  .brand-wash {
+    background-image:
+      radial-gradient(oklch(1 0 0 / 0.07) 1px, transparent 1px),
+      radial-gradient(120% 140% at 0% 0%, var(--brand-700) 0%, var(--brand-900) 55%, var(--brand-950) 100%);
+    background-size: 18px 18px, auto;
+  }
+
+  .dot-grid {
+    background-image: radial-gradient(oklch(1 0 0 / 0.08) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--neutral-line) transparent;
+  }
+
+  .money {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.015em;
+  }
+
+  /* Links inside content need to look like links. */
+  .link {
+    color: var(--brand-600);
+    font-weight: 500;
+    text-underline-offset: 3px;
+    text-decoration-line: underline;
+    text-decoration-color: color-mix(in oklab, var(--brand-600) 35%, transparent);
+    transition: color 0.15s, text-decoration-color 0.15s;
+  }
+
+  .link:hover {
+    color: var(--brand-700);
+    text-decoration-color: currentColor;
+  }
+
+  [data-theme='dark'] .link {
+    color: var(--brand-300);
+  }
+
+  [data-theme='dark'] .link:hover {
+    color: var(--brand-200);
+  }
+
+  .row-hover {
+    transition: background-color 0.14s ease, box-shadow 0.14s ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
