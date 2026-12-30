@@ -2,6 +2,7 @@ import 'server-only'
 import fs from 'node:fs'
 import path from 'node:path'
 import PDFDocument from 'pdfkit'
+import QRCode from 'qrcode'
 import type { InvoiceWithRelations, Organization } from '@khodal/db/types'
 
 /* ---------------------------------------------------------------------
@@ -247,8 +248,20 @@ export async function renderInvoicePdf(opts: InvoicePdfOptions): Promise<Buffer>
   const bankH = hasBank ? doc.heightOfString(bankLines, { width: rightW, lineGap: 2 }) : 0
   const sigH = organization.signatory_name ? 48 : 0
 
+  // The QR and the signature share one row at the foot of the right column.
+  const qr = invoice.balance_due > 0
+    ? await paymentQr({
+        payee: organization.name,
+        amount: Number(invoice.balance_due),
+        note: invoice.invoice_number,
+      })
+    : null
+  const QR_SIZE = 62
+  const qrBlockH = qr ? QR_SIZE + 11 : 0
+  const bottomRowH = Math.max(qrBlockH, sigH)
+
   const leftH = headingH + termsH
-  const rightH = (hasBank ? headingH + bankH : 0) + (hasBank && sigH ? 18 : 0) + sigH
+  const rightH = (hasBank ? headingH + bankH : 0) + (hasBank && bottomRowH ? 14 : 0) + bottomRowH
   const panelH = Math.max(leftH, rightH) + padY * 2
 
   const footerY = H - 44
@@ -290,11 +303,20 @@ export async function renderInvoicePdf(opts: InvoicePdfOptions): Promise<Buffer>
     ry += headingH
     doc.font(REG).fontSize(8).fillColor('#4b5563')
        .text(bankLines, rx, ry, { width: rightW, lineGap: 2 })
-    ry = doc.y + 18
+    ry = doc.y + 14
+  }
+
+  if (qr) {
+    try {
+      doc.image(qr, rx, ry, { fit: [QR_SIZE, QR_SIZE] })
+      doc.font(REG).fontSize(5.6).fillColor(MUTED)
+         .text('Specimen QR', rx, ry + QR_SIZE + 3, { width: QR_SIZE, align: 'center' })
+    } catch { /* unreadable image — skip it */ }
   }
 
   if (organization.signatory_name) {
-    const sigW = Math.min(rightW, 160)
+    const qrGap = qr ? QR_SIZE + 12 : 0
+    const sigW = Math.min(rightW - qrGap, 160)
     const sigX = rx + rightW - sigW
     const sigLineY = Math.min(ry + 14, panelTop + panelH - padY - 26)
     doc.moveTo(sigX, sigLineY).lineTo(sigX + sigW, sigLineY)
@@ -360,8 +382,52 @@ function trimNum(n: number | null | undefined) {
   return Number.isInteger(v) ? String(v) : v.toFixed(2).replace(/0$/, '')
 }
 
+/** The sage mark, which reads against the dark header band. */
+const BUNDLED_MARK = path.join(process.cwd(), 'public', 'brand', 'khodal-mark-dark.png')
+
+/* ---------------------------------------------------------------------
+ * Payment QR
+ *
+ * PLACEHOLDER. The VPA below is deliberately not a real payment address,
+ * so a scanned code cannot send money anywhere. Swap PAYMENT_VPA for the
+ * agency's own UPI id (and drop the "specimen" caption in the panel)
+ * before this ever goes in front of a paying customer.
+ * ------------------------------------------------------------------- */
+const PAYMENT_VPA = 'specimen@upi'
+
+async function paymentQr(opts: {
+  payee: string
+  amount: number
+  note: string
+}): Promise<Buffer | null> {
+  const uri =
+    `upi://pay?pa=${encodeURIComponent(PAYMENT_VPA)}` +
+    `&pn=${encodeURIComponent(opts.payee)}` +
+    `&am=${opts.amount.toFixed(2)}&cu=INR` +
+    `&tn=${encodeURIComponent(opts.note)}`
+  try {
+    return await QRCode.toBuffer(uri, {
+      type: 'png',
+      errorCorrectionLevel: 'M',
+      margin: 0,
+      width: 220,
+      color: { dark: '#111827ff', light: '#faf8f3ff' },
+    })
+  } catch {
+    return null
+  }
+}
+
 async function loadLogo(url: string | null): Promise<Buffer | null> {
-  if (!url) return null
+  // No uploaded logo: fall back to the bundled agency mark rather than
+  // printing a bare wordmark.
+  if (!url) {
+    try {
+      return fs.existsSync(BUNDLED_MARK) ? fs.readFileSync(BUNDLED_MARK) : null
+    } catch {
+      return null
+    }
+  }
   try {
     if (url.startsWith('/')) {
       const local = path.join(process.cwd(), 'public', url.replace(/^\//, ''))

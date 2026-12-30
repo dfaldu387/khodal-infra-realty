@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createAdminClient } from '@/lib/db/admin'
 import { applyTemplate, renderReminderEmail, reminderVars } from '@/lib/email/templates'
-import { sendEmail } from '@/lib/email/resend'
+import { sendEmail } from '@/lib/email/mailer'
 import { OPEN_INVOICE_STATUSES } from '@/lib/constants'
 import type {
   Customer, Invoice, Organization, ReminderSchedule,

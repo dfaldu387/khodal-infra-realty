@@ -24,6 +24,20 @@ function daysOverdue(due: string) {
   return d
 }
 
+/**
+ * Email clients cannot read local files, so the fallback logo has to be an
+ * absolute public URL. The bundled lockup already contains the wordmark, so
+ * when it is used the separate agency-name line is dropped to avoid printing
+ * the name twice.
+ */
+const APP_URL = (process.env.NEXT_PUBLIC_APP_URL ?? '').replace(/\/$/, '')
+const BUNDLED_LOCKUP = APP_URL ? `${APP_URL}/brand/khodal-lockup.png` : null
+
+function emailLogo(logoUrl: string | null) {
+  if (logoUrl) return { src: logoUrl, hasWordmark: false }
+  return BUNDLED_LOCKUP ? { src: BUNDLED_LOCKUP, hasWordmark: true } : null
+}
+
 export function applyTemplate(template: string, vars: Record<string, string>) {
   return template.replace(/\{\{\s*(\w+)\s*\}\}/g, (_, key: string) => vars[key] ?? '')
 }
@@ -53,6 +67,7 @@ export function renderReminderEmail(input: ReminderInput): {
   const isOverdue = od > 0
   const partial = Number(input.invoice.amount_paid) > 0
 
+  const logo = emailLogo(input.organization.logo_url)
   const accent = isOverdue ? '#b42318' : '#1f2937'
   const banner = isOverdue
     ? `This invoice is ${od} day${od === 1 ? '' : 's'} past its due date.`
@@ -89,10 +104,12 @@ export function renderReminderEmail(input: ReminderInput): {
   <table width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden">
 
     <tr><td style="padding:22px 28px 0">
-      ${input.organization.logo_url
-        ? `<img src="${esc(input.organization.logo_url)}" alt="${esc(input.organization.name)}" height="36" style="display:block;height:36px;margin-bottom:10px">`
+      ${logo
+        ? `<img src="${esc(logo.src)}" alt="${esc(input.organization.name)}" height="34" style="display:block;height:34px;margin-bottom:${logo.hasWordmark ? '2' : '10'}px">`
         : ''}
-      <p style="margin:0;font:600 15px/1.3 -apple-system,Segoe UI,Roboto,sans-serif;color:#111827">${esc(input.organization.name)}</p>
+      ${logo?.hasWordmark
+        ? ''
+        : `<p style="margin:0;font:600 15px/1.3 -apple-system,Segoe UI,Roboto,sans-serif;color:#111827">${esc(input.organization.name)}</p>`}
     </td></tr>
 
     <tr><td style="padding:18px 28px 0">

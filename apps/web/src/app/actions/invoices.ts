@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { createClient } from '@/lib/db/server'
 import { requireSession, isBackOffice } from '@/lib/auth'
 import { renderReminderEmail } from '@/lib/email/templates'
-import { sendEmail } from '@/lib/email/resend'
+import { sendEmail } from '@/lib/email/mailer'
 import { RECEIPT_TYPES, saveReceipt } from '@/lib/receipts'
 import {
   dateString, describeDbError, done, fail, optionalText, parseOrFail, uuid,

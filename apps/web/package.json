@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "next typegen && tsc --noEmit",
-    "smoke": "tsx --tsconfig tsconfig.smoke.json scripts/smoke-outputs.ts"
+    "smoke": "tsx --tsconfig tsconfig.smoke.json scripts/smoke-outputs.ts",
+    "mail:test": "tsx --tsconfig tsconfig.smoke.json scripts/mail-test.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",
@@ -18,8 +19,10 @@
     "exceljs": "^4.4.0",
     "lucide-react": "^0.469.0",
     "next": "^15.1.0",
+    "nodemailer": "^11.4.1",
     "papaparse": "^5.4.1",
     "pdfkit": "^0.15.2",
+    "qrcode": "^1.5.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-hook-form": "^7.54.2",
@@ -29,8 +32,10 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.0.0",
+    "@types/nodemailer": "^8.0.2",
     "@types/papaparse": "^5.3.15",
     "@types/pdfkit": "^0.13.9",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19.0.3",
     "@types/react-dom": "^19.0.2",
     "tailwindcss": "^4.0.0",
